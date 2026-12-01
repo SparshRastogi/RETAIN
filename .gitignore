@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# local locations and generated data
+/configs/paths.yaml
+/data/
+/cache/
+/weights/
+/runs/
+*.pt
+*.pth
+*.joblib
+*.npz
+*.npy
+*.jsonl.gz
+
+# small test fixtures are tracked
+!/tests/**/*.npz
+!/tests/**/*.npy
+!/tests/**/*.jsonl.gz

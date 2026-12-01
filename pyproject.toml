@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retain"
+version = "0.1.0"
+description = "RETAIN: online visual query localisation with a bounded object-level memory"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Sparsh Rastogi" },
+  { name = "Toan Nguyen" },
+  { name = "Chinmaya Panigrahy" },
+  { name = "Jatin Bedi" },
+  { name = "Flora D. Salim" },
+]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=2.0,<2.3",
+  "scipy>=1.13",
+  "pandas>=2.0",
+  "pyyaml>=6.0",
+  "pillow>=10.0",
+  "torch>=2.5",
+  "torchvision>=0.20",
+  "transformers>=4.56",
+  # the released chooser and confidence models are scikit-learn 1.6.0 pickles
+  "scikit-learn==1.6.0",
+  "joblib>=1.4",
+]
+
+[project.optional-dependencies]
+# SAM 3 at the commit used for the paper's tracks
+track = [
+  "sam3 @ git+https://github.com/facebookresearch/sam3.git@f1647e8d0c1d280991f4d1b7d974c2704537fe66",
+]
+# library versions the released heads were trained with
+train = [
+  "torch==2.5.1",
+  "scikit-learn==1.6.0",
+  "joblib==1.4.2",
+]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://sparshrastogi.github.io/RETAIN/"
+Repository = "https://github.com/SparshRastogi/RETAIN"
+
+[tool.setuptools.packages.find]
+include = ["retain*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

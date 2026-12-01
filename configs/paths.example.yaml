@@ -1,0 +1,29 @@
+# Copy to configs/paths.yaml and edit. Relative paths are resolved against the directory of this file.
+# Leave an entry empty (null) if it is not needed for the command you run.
+
+data:
+  annotations: ../data/ego4d/v2/annotations        # vq_train.json, vq_val.json
+  frames_train: ../data/vq2d_frames/train          # <clip_uid>/frame_%07d.jpg at 5 fps
+  frames_val: ../data/vq2d_frames/val
+  split: ../data/splits/train_holdout.json         # train / held-out clip split
+
+cache:
+  regions_train: ../cache/regions/train            # <clip_uid>/{tokens,points,sizes,offsets,labels}.npy + meta.json
+  regions_val: ../cache/regions/val
+  queries_train: ../cache/queries/train            # cues.npz + index.json
+  queries_val: ../cache/queries/val
+  crops_train: ../cache/crops/train                # encoded crop features of tracked candidates
+  crops_val: ../cache/crops/val
+  tracks_val: ../cache/tracks/val                  # stored track records
+
+weights:
+  region_encoder: ../weights/ren-dinov2-vitl14.checkpoint.pth
+  region_backbone: ../weights/torch_hub            # torch hub directory holding DINOv2
+  feature_encoder: null                            # local DINOv3 snapshot; null downloads it from the Hub
+  tracker: ../weights/sam3.pt
+  reranker: ../weights/retain/reranker.pt
+  chooser: ../weights/retain/chooser.joblib        # verifier + chooser bundle
+  refine_head: ../weights/retain/refine_head.pt
+  confidence: ../weights/retain/confidence.joblib
+
+outputs: ../runs

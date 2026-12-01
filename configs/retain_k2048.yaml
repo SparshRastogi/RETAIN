@@ -1,0 +1,180 @@
+# RETAIN, headline configuration (K = 2048).
+# Every value equals the default of the matching dataclass in retain/config.py.
+# Spec references are to the stage specs of the release (data_eval, regions, memory_write, tracking,
+# read_rerank, read_select_refine_conf).
+
+# data_eval 2c, regions 2.1: 5 fps frame index; writes on f % 5 in {0, 2} (2 writes per second).
+frames:
+  source_fps: 5.0
+  write_period: 5
+  write_phases: [0, 2]
+  jpeg_quality: 95
+
+# regions 2.2-2.6: REN regions on DINOv2-L/14 at 518 px, DINOv3-L/16 mean over regions at 592 px.
+regions:
+  region_backbone: dinov2_vitl14
+  region_input: 518
+  region_patch: 14
+  grid_prompts: 48
+  merge_similarity: 0.975
+  min_group: 2
+  similarity_chunk: 2048
+  backbone_batch: 32
+  region_batch: 16
+  positional_seed: 42
+  feature_model: facebook/dinov3-vitl16-pretrain-lvd1689m
+  feature_input: 592
+  feature_patch: 16
+  feature_batch: 32
+  token_dim: 1024
+  query_grid: 32
+  pixel_mean: [0.485, 0.456, 0.406]
+  pixel_std: [0.229, 0.224, 0.225]
+
+# memory_write 2.2-2.7: K, theta, mu, g; tracking 2.1: buffer B = 20 s.
+memory:
+  num_slots: 2048
+  theta: 0.725
+  merge_rate: 0.5
+  observation_gap_sec: 1.0
+  buffer_sec: 20.0
+  store_dtype: float16
+  bank_dtype: float32
+
+# read_rerank 2.1-2.5: N, NMS radius, delta = 4 frames (0.8 s), M; frame-evidence features zeroed.
+read:
+  num_candidates: 10
+  nms_sec: 2.0
+  end_pad_frames: 4
+  window_gap_sec: 1.0
+  num_choices: 3
+  same_object_similarity: 0.7
+  dropped_features: [frame_max_cos, frame_log_n_above, frame_frac_above, frame_minus_slot]
+  std_floor: 1.0e-6
+
+# tracking 2.4-2.7: lost limits 8 forward / 2 backward, lost score 0, SAM 3 at 1008 px.
+track:
+  lost_limit_forward: 8
+  lost_limit_backward: 2
+  lost_score: 0.0
+  image_size: 1008
+  max_objects: 64
+  min_writes: 1
+  frame_cache: 256
+  offload_object_frames: 6000
+
+# read_select_refine_conf 2.2-2.5: C = 8 crops, JPEG 112 px q90, context 2x, chooser margin 0.
+select:
+  crop_cap: 8
+  crop_store_size: 112
+  crop_jpeg_quality: 90
+  crop_size: 224
+  context_scale: 2.0
+  min_context: 32
+  grid_pool: 4
+  choose_margin: 0.0
+  crop_encoder: dinov2_vitl14
+  crop_encoder_layer: 23
+  encode_batch: 512
+  verify_batch: 1024
+
+# read_select_refine_conf 2.6-2.7: one refinement step, delta scale, log-size clamp log(1000/16).
+refine:
+  iterations: 1
+  delta_std: [0.1, 0.1, 0.2, 0.2]
+  max_size_ratio: 62.5
+  min_side: 1.0
+  score_scale: 10.0
+  time_scale_sec: 10.0
+  query_time_scale_sec: 60.0
+  batch: 4096
+
+# read_select_refine_conf 2.4: rank average of three members with a z-score tie-break.
+confidence:
+  members: [gbt, mlp, lambda_gbt]
+  quantiles: 1001
+  tie_weight: 1.0e-6
+
+# data_eval 2f: unanswered queries scored min(real) - 1; 0/0 spatial IoU scored 0.
+eval:
+  floor_offset: 1.0
+  zero_union_guard: true
+
+# data_eval 2b: 5 % of training clips held out, grouped by video, seed 0.
+split:
+  holdout_fraction: 0.05
+  seed: 0
+
+train:
+  # read_rerank 4: expected-cost objective with gap 3 s / end pad 4 windows; selection on held-out R@1, MRR.
+  rerank:
+    hidden: 64
+    layers: 2
+    dropout: 0.1
+    epochs: 100
+    patience: 15
+    lr: 1.0e-3
+    weight_decay: 1.0e-4
+    batch: 256
+    seed: 0
+    cost_gap_sec: 3.0
+    cost_end_pad_frames: 4
+    hit_tolerance_frames: 5
+  # read_select_refine_conf 4.1
+  verifier:
+    hidden: [128, 64]
+    dropout: 0.2
+    lr: 1.0e-3
+    weight_decay: 1.0e-2
+    batch: 128
+    max_epochs: 15
+    inner_folds: 10
+    crossfit_folds: 5
+    success_stiou: 0.05
+    seed: 0
+  # read_select_refine_conf 4.2
+  chooser:
+    learning_rate: 0.1
+    max_depth: 6
+    max_iter: 200
+    success_stiou: 0.05
+    seed: 0
+  # read_select_refine_conf 4.3
+  refine:
+    hidden: 512
+    epochs: 8
+    lr: 1.0e-3
+    weight_decay: 1.0e-4
+    batch: 1024
+    jitter_p: 0.5
+    jitter_sigma: 0.15
+    reg_min_iou: 0.1
+    accept_iou: 0.5
+    giou_weight: 0.0
+    seed: 0
+  # read_select_refine_conf 4.4
+  confidence:
+    cv_folds: 5
+    gbt_learning_rate: 0.05
+    gbt_max_depth: 6
+    gbt_max_iter: 200
+    mlp_hidden: [32]
+    mlp_alpha: 1.0
+    mlp_max_iter: 300
+    lambda_learning_rate: 0.1
+    lambda_max_depth: 6
+    lambda_rounds: 200
+    lambda_min_leaf: 20
+    lambda_l2: 1.0
+    lambda_max_pairs: 100000
+    lambda_pairs_per_row: 20
+    classifier_stiou: 0.25
+    seed: 0
+  # memory_write 4: creation-rate match to the reference threshold on 200 training clips.
+  calibrate:
+    reference_theta: 0.6
+    grid: 400
+    reference_index: 240
+    num_clips: 200
+    num_slots: 1024
+    seed: 0
