@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.00920"><img src="https://img.shields.io/badge/arXiv-2612.00920-b31b1b.svg" alt="arXiv"></a>
   <a href="https://sparshrastogi.github.io/RETAIN/"><img src="https://img.shields.io/badge/Project-Page-c4510a.svg" alt="Project page"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT licence"></a>
 </p>
@@ -108,10 +109,13 @@ then `pytest -q`).
 
 ```bibtex
 @misc{rastogi2026retain,
-  title  = {{RETAIN}: Online Visual Query Localisation with Bounded Object-Level Memory},
-  author = {Rastogi, Sparsh and Nguyen, Toan and Panigrahy, Chinmaya and Bedi, Jatin and Salim, Flora D.},
-  year   = {2026},
-  url    = {https://github.com/SparshRastogi/RETAIN}
+  title         = {{RETAIN}: Online Visual Query Localisation with Bounded Object-Level Memory},
+  author        = {Rastogi, Sparsh and Nguyen, Toan and Panigrahy, Chinmaya and Bedi, Jatin and Salim, Flora D.},
+  year          = {2026},
+  eprint        = {2612.00920},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.00920}
 }
 ```
 
