@@ -209,9 +209,9 @@ footer { padding-block: 48px 40px; color: var(--muted); font-size: 14px; text-al
   </div>
 
   <figure class="vid-hero" id="video">
-    <video id="hero-video" src="static/videos/hero_memory.mp4" poster="static/videos/hero_memory.jpg" autoplay muted loop playsinline controls
-           aria-label="Time-lapse of a 5-minute Ego4D clip streaming into RETAIN's memory: objects claim or refresh slots, and once all 2,048 slots are taken the least recently updated ones are evicted."></video>
-    <figcaption>What goes into the memory and what leaves it: a 5-minute clip as a time-lapse. New objects claim a slot (yellow), objects seen again refresh theirs (blue), and once all 2,048 slots are taken the least recently updated slot is evicted (red). More clips are in <a href="#videos">Videos</a>.</figcaption>
+    <video id="hero-video" src="static/videos/hero_rw_v2.mp4" poster="static/videos/hero_rw_v2.jpg" autoplay muted loop playsinline controls
+           aria-label="Time-lapse of a 5-minute Ego4D clip streaming into RETAIN's memory, followed by a query answered from the memory alone: a throw pillow found 80 s after its last sighting."></video>
+    <figcaption>How RETAIN writes and reads its memory, on a 5-minute Ego4D clip shown as a time-lapse. While the video streams, new objects claim a slot (yellow), objects seen again refresh theirs (blue), and once all 2,048 slots are taken the least recently updated slot is evicted (red). When a query crop arrives, it retrieves candidate slots from the memory alone; they are re-ranked and verified, and the chosen slot gives when and where the object was last seen. More clips are in <a href="#videos">Videos</a>.</figcaption>
   </figure>
 
   <section class="abstract prose" id="abstract">
